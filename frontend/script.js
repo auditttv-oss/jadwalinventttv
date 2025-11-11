@@ -1,6 +1,5 @@
 // =================================================================
-// KODE LENGKAP UNTUK script.js (Siap Produksi)
-// Terhubung ke: https://jadwalonlinewardrobettv.vercel.app
+// KODE LENGKAP UNTUK script.js (Siap Produksi di Vercel)
 // =================================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -8,8 +7,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // KONFIGURASI DAN VARIABEL GLOBAL
     // ===================================
 
-    // URL backend Anda di Vercel. SUDAH DIKONFIGURASI DENGAN BENAR.
-    const API_BASE_URL = 'https://jadwalonlinewardrobettv.vercel.app/api';
+    // Karena frontend dan backend sekarang berada di domain yang sama (Vercel),
+    // kita bisa menggunakan path relatif. Ini adalah cara yang paling
+    // bersih dan portabel.
+    const API_BASE_URL = '/api';
     
     let currentDate = new Date();
     let currentUser = null; // Menyimpan data user yang sedang login
@@ -49,19 +50,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             const response = await fetch(url, { ...options, headers });
 
             if (response.status === 401 || response.status === 403) {
-                // Jika token tidak valid atau akses ditolak, paksa logout
                 alert('Sesi Anda telah berakhir atau tidak valid. Silakan login kembali.');
                 logout();
                 return null;
             }
             if (!response.ok) {
-                // Tangani error server lainnya
-                throw new Error(`HTTP error! status: ${response.status}`);
+                const errorData = await response.json();
+                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
             }
             return response.json();
         } catch (error) {
             console.error('Fetch error:', error);
-            loadingDiv.innerHTML = `<p style="color:red;">Gagal terhubung ke server. Silakan coba refresh halaman.</p>`;
+            if (loadingDiv) loadingDiv.innerHTML = `<p style="color:red;">Gagal terhubung ke server. Silakan coba refresh halaman. Error: ${error.message}</p>`;
             return null;
         }
     };
@@ -84,7 +84,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // FUNGSI UTAMA UNTUK DATA JADWAL
     // ===================================
 
-    // Mengambil semua data (users, shifts, schedules) dari backend
     async function fetchAllData() {
         if (loadingDiv) loadingDiv.style.display = 'block';
         if (tableBody) tableBody.style.display = 'none';
@@ -95,19 +94,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             fetchWithAuth(`${API_BASE_URL}/schedules`)
         ]);
 
-        // Jika salah satu request gagal, hentikan proses
         if (!users || !shifts || !schedules) {
             return null;
         }
         
-        appDataCache = { users, shifts }; // Simpan ke cache
+        appDataCache = { users, shifts };
 
         if (loadingDiv) loadingDiv.style.display = 'none';
         if (tableBody) tableBody.style.display = '';
         return { users, shifts, schedules };
     }
 
-    // Merender (menggambar) seluruh grid jadwal
     function renderGrid({ users, schedules }) {
         if (!tableHead || !tableBody || !currentWeekDisplay) return;
 
@@ -152,7 +149,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Helper untuk mendapatkan 7 hari dalam seminggu (Senin - Minggu)
     function getWeekDates(current) {
         const dates = [];
         const dayOfWeek = current.getDay();
@@ -233,10 +229,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (currentUser.role === 'admin' || currentUser.role === 'spv') {
             if (tableBody) {
                 tableBody.classList.add('admin-view');
+                tableBody.removeEventListener('click', onTableCellClick); // Hapus listener lama untuk mencegah duplikasi
                 tableBody.addEventListener('click', onTableCellClick);
             }
         } else {
             console.log("Mode 'View Only' untuk staff.");
+            if (tableBody) {
+                tableBody.classList.remove('admin-view');
+                tableBody.removeEventListener('click', onTableCellClick);
+            }
         }
     }
 
