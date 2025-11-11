@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Jadwal Karyawan</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Script otentikasi harus dijalankan pertama kali di head -->
+    <script src="auth.js"></script>
+</head>
+<body>
+
+    <!-- Header Aplikasi (Menampilkan info user dan tombol logout) -->
+    <div class="app-header">
+        <div class="user-info">
+            Selamat datang, <span id="user-email">memuat...</span>
+        </div>
+        <button id="logout-button">Logout</button>
+    </div>
+
+    <!-- Container Utama Aplikasi -->
+    <div class="container">
+        <header>
+            <h1>Jadwal Wardrobe Inventory</h1>
+            <div class="navigation">
+                <button id="prev-week">Minggu Sebelumnya</button>
+                <h2 id="current-week-display"></h2>
+                <button id="next-week">Minggu Berikutnya</button>
+            </div>
+        </header>
+        
+        <!-- Wrapper untuk tabel agar bisa di-scroll -->
+        <div class="table-wrapper">
+            <table id="schedule-table">
+                <thead id="schedule-head">
+                    <!-- Header tabel akan dibuat oleh JavaScript -->
+                </thead>
+                <tbody id="schedule-body">
+                    <!-- Body tabel akan dibuat oleh JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Indikator Loading -->
+        <div id="loading">Memuat data jadwal...</div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL UNTUK EDIT JADWAL (PENTING! INI YANG KEMUNGKINAN HILANG) -->
+        <!-- ========================================================= -->
+        <div id="edit-modal" class="modal">
+            <div class="modal-content">
+                <!-- Tombol Tutup Modal -->
+                <span class="close-button">&times;</span>
+                
+                <h3 id="modal-title">Ubah Jadwal</h3>
+                <form id="edit-form">
+                    <input type="hidden" id="modal-user-id">
+                    <input type="hidden" id="modal-date">
+                    <div class="form-group">
+                        <label for="shift-select">Pilih Shift:</label>
+                        <select id="shift-select" required></select>
+                    </div>
+                    <button type="submit">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Script utama aplikasi dimuat di akhir body -->
+    <script src="script.js"></script>
+</body>
+</html>

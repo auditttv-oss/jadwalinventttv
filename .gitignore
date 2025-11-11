@@ -1,0 +1,8 @@
+# Mengabaikan dependensi Node.js
+/node_modules
+
+# Mengabaikan file variabel lingkungan (berisi rahasia)
+.env
+
+# Mengabaikan file zip (jika tidak diperlukan di repo)
+jadwal-app.zip

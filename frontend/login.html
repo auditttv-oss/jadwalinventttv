@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Aplikasi Jadwal</title>
+    
+    <!-- Memuat file CSS untuk styling -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container login-container">
+        <h1>Login Aplikasi Jadwal</h1>
+
+        <form id="login-form" novalidate>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required autocomplete="email" placeholder="contoh@email.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required autocomplete="current-password" placeholder="Masukkan password Anda">
+            </div>
+            
+            <!-- Tombol submit dengan status loading -->
+            <button type="submit" id="login-button" class="login-button">
+                <span class="button-text">Login</span>
+                <span class="button-loader" style="display: none;"></span>
+            </button>
+        </form>
+
+        <!-- Elemen untuk menampilkan pesan error -->
+        <p id="error-message" class="error-text" aria-live="assertive"></p>
+    </div>
+
+    <!-- PENTING: Urutan script ini KRUSIAL -->
+    <!-- 1. Muat library Supabase DULU dari CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- 2. BARU jalankan kode login kita SETELAHNYA -->
+    <script src="login.js"></script>
+
+</body>
+</html>
