@@ -1,49 +1,50 @@
-// Middleware untuk memverifikasi token dan melindungi route
+// =================================================================
+// KODE LENGKAP untuk api/middleware/authMiddleware.js (Versi Perbaikan)
+// =================================================================
+
 const protect = (supabase) => async (req, res, next) => {
     let token;
     
-    // Cek apakah header Authorization ada dan berformat "Bearer <token>"
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         try {
-            // Ambil token dari header
             token = req.headers.authorization.split(' ')[1];
 
-            // Verifikasi token menggunakan Supabase
             const { data: { user }, error } = await supabase.auth.getUser(token);
 
             if (error || !user) {
-                return res.status(401).json({ error: 'Tidak terotentikasi, token gagal' });
+                return res.status(401).json({ error: 'Tidak terotentikasi, token gagal atau tidak valid.' });
             }
 
-            // Lampirkan data user ke object request agar bisa diakses di route selanjutnya
-            req.user = user;
-            next(); // Lanjutkan ke proses selanjutnya
+            // PENTING: Lampirkan seluruh objek 'user' ke request.
+            // Objek ini berisi 'id' (UUID), 'email', dll.
+            req.user = user; 
+
+            next();
 
         } catch (error) {
-            res.status(401).json({ error: 'Tidak terotentikasi, token tidak valid' });
+            res.status(401).json({ error: 'Terjadi kesalahan saat otentikasi token.' });
         }
     }
 
     if (!token) {
-        res.status(401).json({ error: 'Tidak terotentikasi, tidak ada token' });
+        res.status(401).json({ error: 'Tidak terotentikasi, tidak ada token yang diberikan.' });
     }
 };
 
-// Middleware untuk memeriksa peran (role) user
 const isAdmin = (supabase) => async (req, res, next) => {
-    // Kita butuh mengambil role dari tabel 'users' kita, bukan dari Supabase Auth
+    // Middleware ini sekarang akan menggunakan UUID yang benar dari req.user.id
     const { data, error } = await supabase
         .from('users')
         .select('role')
-        .eq('id', req.user.id) // req.user.id didapat dari middleware 'protect'
+        .eq('auth_uuid', req.user.id) // req.user.id dari middleware 'protect' adalah UUID
         .single();
 
     if (error || !data) {
-        return res.status(403).json({ error: 'Gagal mendapatkan role user.' });
+        return res.status(403).json({ error: 'Gagal mendapatkan profil atau role user.' });
     }
 
     if (data.role === 'admin' || data.role === 'spv') {
-        next(); // Jika admin atau spv, lanjutkan
+        next();
     } else {
         res.status(403).json({ error: 'Akses ditolak. Anda bukan Admin atau SPV.' });
     }
