@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ===================================
     // KONFIGURASI DAN VARIABEL GLOBAL
     // ===================================
-    const API_BASE_URL = 'http://localhost:3001/api';
+    const API_BASE_URL = 'https://jadwalonlinewardrobettv.vercel.app/';
     let currentDate = new Date();
     let currentUser = null; // Menyimpan data user yang sedang login
     let appDataCache = null; // Cache untuk data users, shifts
