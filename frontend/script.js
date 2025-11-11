@@ -1,8 +1,16 @@
+// =================================================================
+// KODE LENGKAP UNTUK script.js (Siap Produksi)
+// Terhubung ke: https://jadwalonlinewardrobettv.vercel.app
+// =================================================================
+
 document.addEventListener('DOMContentLoaded', async () => {
     // ===================================
     // KONFIGURASI DAN VARIABEL GLOBAL
     // ===================================
-    const API_BASE_URL = 'https://jadwalonlinewardrobettv.vercel.app/';
+
+    // URL backend Anda di Vercel. SUDAH DIKONFIGURASI DENGAN BENAR.
+    const API_BASE_URL = 'https://jadwalonlinewardrobettv.vercel.app/api';
+    
     let currentDate = new Date();
     let currentUser = null; // Menyimpan data user yang sedang login
     let appDataCache = null; // Cache untuk data users, shifts
@@ -24,29 +32,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     // FUNGSI OTENTIKASI DAN API HELPER
     // ===================================
 
-    // Helper untuk semua request ke API, otomatis menyertakan token
+    // Helper untuk semua request ke API, otomatis menyertakan token otentikasi
     const fetchWithAuth = async (url, options = {}) => {
         const token = localStorage.getItem('supabase-token');
+        if (!token) {
+            logout();
+            return null;
+        }
+
         const headers = {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
         };
 
-        const response = await fetch(url, { ...options, headers });
+        try {
+            const response = await fetch(url, { ...options, headers });
 
-        if (response.status === 401 || response.status === 403) {
-            // Jika token tidak valid atau akses ditolak, paksa logout
-            alert('Sesi Anda telah berakhir. Silakan login kembali.');
-            logout();
+            if (response.status === 401 || response.status === 403) {
+                // Jika token tidak valid atau akses ditolak, paksa logout
+                alert('Sesi Anda telah berakhir atau tidak valid. Silakan login kembali.');
+                logout();
+                return null;
+            }
+            if (!response.ok) {
+                // Tangani error server lainnya
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        } catch (error) {
+            console.error('Fetch error:', error);
+            loadingDiv.innerHTML = `<p style="color:red;">Gagal terhubung ke server. Silakan coba refresh halaman.</p>`;
             return null;
         }
-        return response.json();
     };
 
     // Mengambil data user yang sedang login dari backend
     async function fetchCurrentUser() {
         currentUser = await fetchWithAuth(`${API_BASE_URL}/auth/me`);
-        if (currentUser) {
+        if (currentUser && userEmailSpan) {
             userEmailSpan.textContent = currentUser.full_name || 'Pengguna';
         }
     }
@@ -54,7 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Fungsi untuk logout
     function logout() {
         localStorage.removeItem('supabase-token');
-        window.location.href = '/frontend/login.html';
+        window.location.href = '/login.html';
     }
 
     // ===================================
@@ -63,31 +86,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Mengambil semua data (users, shifts, schedules) dari backend
     async function fetchAllData() {
-        loadingDiv.style.display = 'block';
-        tableBody.style.display = 'none';
+        if (loadingDiv) loadingDiv.style.display = 'block';
+        if (tableBody) tableBody.style.display = 'none';
 
-        try {
-            const [users, shifts, schedules] = await Promise.all([
-                fetchWithAuth(`${API_BASE_URL}/users`),
-                fetchWithAuth(`${API_BASE_URL}/shifts`),
-                fetchWithAuth(`${API_BASE_URL}/schedules`)
-            ]);
+        const [users, shifts, schedules] = await Promise.all([
+            fetchWithAuth(`${API_BASE_URL}/users`),
+            fetchWithAuth(`${API_BASE_URL}/shifts`),
+            fetchWithAuth(`${API_BASE_URL}/schedules`)
+        ]);
 
-            appDataCache = { users, shifts }; // Simpan ke cache
-
-            loadingDiv.style.display = 'none';
-            tableBody.style.display = '';
-            return { users, shifts, schedules };
-
-        } catch (error) {
-            console.error("Gagal mengambil data dari server:", error);
-            loadingDiv.innerHTML = `<p style="color:red;">Gagal terhubung ke server. Pastikan backend berjalan.</p>`;
-            return { users: [], shifts: [], schedules: [] };
+        // Jika salah satu request gagal, hentikan proses
+        if (!users || !shifts || !schedules) {
+            return null;
         }
+        
+        appDataCache = { users, shifts }; // Simpan ke cache
+
+        if (loadingDiv) loadingDiv.style.display = 'none';
+        if (tableBody) tableBody.style.display = '';
+        return { users, shifts, schedules };
     }
 
     // Merender (menggambar) seluruh grid jadwal
     function renderGrid({ users, schedules }) {
+        if (!tableHead || !tableBody || !currentWeekDisplay) return;
+
         tableHead.innerHTML = '';
         tableBody.innerHTML = '';
         
@@ -105,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         const scheduleMap = {};
         schedules.forEach(s => {
-            if (!s.user || !s.shift) return;
+            if (!s.user_id || !s.shift) return;
             const key = `${s.user_id}-${s.date}`;
             scheduleMap[key] = s.shift.shift_code;
         });
@@ -149,6 +172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ===================================
 
     function openEditModal(userId, date, userName, allShifts) {
+        if (!modal || !modalTitle || !shiftSelect) return;
         modal.style.display = 'block';
         modalTitle.textContent = `Ubah Jadwal: ${userName}`;
         
@@ -188,10 +212,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         if (result) {
-            modal.style.display = 'none';
-            initializeApp(); // Muat ulang seluruh grid
-        } else {
-            alert('Gagal menyimpan jadwal. Anda mungkin tidak memiliki izin.');
+            if (modal) modal.style.display = 'none';
+            await initializeApp();
         }
     }
     
@@ -200,33 +222,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ===================================
     
     async function initializeApp() {
-        await fetchCurrentUser(); // Pertama, dapatkan info user
-        if (!currentUser) return; // Jika gagal, hentikan aplikasi
+        await fetchCurrentUser();
+        if (!currentUser) return;
 
         const data = await fetchAllData();
-        renderGrid(data);
+        if (data) {
+            renderGrid(data);
+        }
 
-        // Hanya tambahkan fungsi edit jika user adalah admin atau spv
         if (currentUser.role === 'admin' || currentUser.role === 'spv') {
-            tableBody.classList.add('admin-view'); // Tambahkan class untuk styling cursor
-            tableBody.addEventListener('click', onTableCellClick);
+            if (tableBody) {
+                tableBody.classList.add('admin-view');
+                tableBody.addEventListener('click', onTableCellClick);
+            }
         } else {
             console.log("Mode 'View Only' untuk staff.");
         }
     }
 
-    // Event listeners
-    logoutButton.addEventListener('click', logout);
-    closeButton.onclick = () => { modal.style.display = 'none'; };
-    window.onclick = (event) => { if (event.target == modal) modal.style.display = 'none'; };
-    editForm.addEventListener('submit', handleFormSubmit);
+    // Setup Event listeners
+    if (logoutButton) logoutButton.addEventListener('click', logout);
+    if (closeButton) closeButton.onclick = () => { if (modal) modal.style.display = 'none'; };
+    if (window) window.onclick = (event) => { if (event.target == modal) modal.style.display = 'none'; };
+    if (editForm) editForm.addEventListener('submit', handleFormSubmit);
 
-    document.getElementById('prev-week').addEventListener('click', () => {
+    document.getElementById('prev-week')?.addEventListener('click', () => {
         currentDate.setDate(currentDate.getDate() - 7);
         initializeApp();
     });
 
-    document.getElementById('next-week').addEventListener('click', () => {
+    document.getElementById('next-week')?.addEventListener('click', () => {
         currentDate.setDate(currentDate.getDate() + 7);
         initializeApp();
     });
