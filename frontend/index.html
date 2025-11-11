@@ -4,8 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aplikasi Jadwal Karyawan</title>
+    
+    <!-- Memuat file CSS utama aplikasi -->
     <link rel="stylesheet" href="style.css">
     
+    <!-- ========================================================= -->
+    <!-- TAMBAHAN: Memuat CSS untuk notifikasi Toastify.js         -->
+    <!-- ========================================================= -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
     <!-- Script otentikasi harus dijalankan pertama kali di head -->
     <script src="auth.js"></script>
 </head>
@@ -45,14 +52,10 @@
         <!-- Indikator Loading -->
         <div id="loading">Memuat data jadwal...</div>
 
-        <!-- ========================================================= -->
-        <!-- MODAL UNTUK EDIT JADWAL (PENTING! INI YANG KEMUNGKINAN HILANG) -->
-        <!-- ========================================================= -->
+        <!-- Modal untuk Edit Jadwal -->
         <div id="edit-modal" class="modal">
             <div class="modal-content">
-                <!-- Tombol Tutup Modal -->
                 <span class="close-button">&times;</span>
-                
                 <h3 id="modal-title">Ubah Jadwal</h3>
                 <form id="edit-form">
                     <input type="hidden" id="modal-user-id">
@@ -61,7 +64,8 @@
                         <label for="shift-select">Pilih Shift:</label>
                         <select id="shift-select" required></select>
                     </div>
-                    <button type="submit">Simpan Perubahan</button>
+                    <!-- Tombol simpan di dalam modal -->
+                    <button type="submit" id="save-schedule-button">Simpan Perubahan</button>
                 </form>
             </div>
         </div>
@@ -70,5 +74,11 @@
 
     <!-- Script utama aplikasi dimuat di akhir body -->
     <script src="script.js"></script>
+
+    <!-- ========================================================= -->
+    <!-- TAMBAHAN: Memuat library JavaScript untuk Toastify.js     -->
+    <!-- ========================================================= -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
 </body>
 </html>
