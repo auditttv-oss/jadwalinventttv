@@ -1,5 +1,5 @@
 // =================================================================
-// KODE LENGKAP FINAL DAN BENAR untuk api/index.js
+// KODE LENGKAP FINAL DAN BENAR untuk api/index.js (Versi Perbaikan Routing)
 // =================================================================
 const express = require('express');
 const { createClient } = require('@supabase/supabase-js');
@@ -20,13 +20,16 @@ const shiftRoutes = require('./routes/shiftRoutes')(supabase);
 const authRoutes = require('./routes/authRoutes')(supabase);
 const comedayRoutes = require('./routes/comedayRoutes')(supabase);
 
-// Langsung daftarkan route ke app, tanpa router tambahan
-// Vercel akan menangani prefix /api dari vercel.json
-app.use('/api/schedules', scheduleRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/shifts', shiftRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/comeday', comedayRoutes);
+// ==================================================
+// === INI BAGIAN YANG DIPERBAIKI ===
+// ==================================================
+// Daftarkan route TANPA prefix /api.
+// Vercel akan menangani prefix /api melalui vercel.json.
+app.use('/schedules', scheduleRoutes);
+app.use('/users', userRoutes);
+app.use('/shifts', shiftRoutes);
+app.use('/auth', authRoutes);
+app.use('/comeday', comedayRoutes);
 
 // Export 'app' agar Vercel dapat menjalankannya
-module.e
+module.exports = app;
