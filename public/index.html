@@ -4,29 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aplikasi Jadwal Karyawan</title>
-    
-    <!-- Memuat file CSS utama aplikasi -->
     <link rel="stylesheet" href="style.css">
-    
-    <!-- ========================================================= -->
-    <!-- TAMBAHAN: Memuat CSS untuk notifikasi Toastify.js         -->
-    <!-- ========================================================= -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-
-    <!-- Script otentikasi harus dijalankan pertama kali di head -->
     <script src="auth.js"></script>
 </head>
 <body>
-
-    <!-- Header Aplikasi (Menampilkan info user dan tombol logout) -->
     <div class="app-header">
         <div class="user-info">
             Selamat datang, <span id="user-email">memuat...</span>
         </div>
-        <button id="logout-button">Logout</button>
+        <div>
+            <a href="comeday.html" class="nav-link" style="color: white; margin-right: 15px;">Comeday</a>
+            <button id="logout-button">Logout</button>
+        </div>
     </div>
 
-    <!-- Container Utama Aplikasi -->
     <div class="container">
         <header>
             <h1>Jadwal Wardrobe Inventory</h1>
@@ -37,22 +29,15 @@
             </div>
         </header>
         
-        <!-- Wrapper untuk tabel agar bisa di-scroll -->
         <div class="table-wrapper">
             <table id="schedule-table">
-                <thead id="schedule-head">
-                    <!-- Header tabel akan dibuat oleh JavaScript -->
-                </thead>
-                <tbody id="schedule-body">
-                    <!-- Body tabel akan dibuat oleh JavaScript -->
-                </tbody>
+                <thead id="schedule-head"></thead>
+                <tbody id="schedule-body"></tbody>
             </table>
         </div>
 
-        <!-- Indikator Loading -->
         <div id="loading">Memuat data jadwal...</div>
 
-        <!-- Modal untuk Edit Jadwal -->
         <div id="edit-modal" class="modal">
             <div class="modal-content">
                 <span class="close-button">&times;</span>
@@ -64,21 +49,13 @@
                         <label for="shift-select">Pilih Shift:</label>
                         <select id="shift-select" required></select>
                     </div>
-                    <!-- Tombol simpan di dalam modal -->
                     <button type="submit" id="save-schedule-button">Simpan Perubahan</button>
                 </form>
             </div>
         </div>
-        
     </div>
 
-    <!-- Script utama aplikasi dimuat di akhir body -->
     <script src="script.js"></script>
-
-    <!-- ========================================================= -->
-    <!-- TAMBAHAN: Memuat library JavaScript untuk Toastify.js     -->
-    <!-- ========================================================= -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-
 </body>
 </html>

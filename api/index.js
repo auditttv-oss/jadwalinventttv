@@ -1,36 +1,42 @@
-// =================================================================
-//          KODE FINAL UNTUK api/index.js (Versi Bersih)
-// =================================================================
-
-// 1. Impor Library
 const express = require('express');
-const { createClient } = require('@supabase/supabase-js');
-const dotenv = require('dotenv');
 const cors = require('cors');
+require('dotenv').config();
+const { createClient } = require('@supabase/supabase-js');
 
-// 2. Konfigurasi Awal
-dotenv.config();
 const app = express();
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
-// 3. Pasang Middleware
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// 4. Impor Semua File Route
-const scheduleRoutes = require('./routes/scheduleRoutes')(supabase);
-const userRoutes = require('./routes/userRoutes')(supabase);
-const shiftRoutes = require('./routes/shiftRoutes')(supabase);
-const authRoutes = require('./routes/authRoutes')(supabase);
-const comedayRoutes = require('./routes/comedayRoutes')(supabase);
+// Inisialisasi Supabase (Pastikan Environment Variable diset di Vercel)
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_KEY;
+// Cek koneksi sederhana agar tidak crash jika env belum diset
+const supabase = (supabaseUrl && supabaseKey) 
+    ? createClient(supabaseUrl, supabaseKey) 
+    : null;
 
-// 5. Daftarkan Semua Route TANPA Prefix '/api'
-//    Prefix '/api' sudah diatur di file vercel.json.
-app.use('/schedules', scheduleRoutes);
-app.use('/users', userRoutes);
-app.use('/shifts', shiftRoutes);
-app.use('/auth', authRoutes);
-app.use('/comeday', comedayRoutes);
+// Route Test Dasar
+app.get('/api', (req, res) => {
+    res.json({ message: "API Aplikasi Jadwal Berjalan!" });
+});
 
-// 6. Ekspor 'app' untuk Vercel
+// Contoh Endpoint untuk mendapatkan jadwal (Sesuaikan dengan logika asli kamu nanti)
+app.get('/api/jadwal', async (req, res) => {
+    if (!supabase) return res.status(500).json({ error: "Konfigurasi Server Belum Lengkap" });
+    
+    // Ganti 'jadwal_table' dengan nama tabel aslimu
+    const { data, error } = await supabase.from('jadwal_table').select('*');
+    if (error) return res.status(400).json({ error: error.message });
+    res.json(data);
+});
+
+// Export untuk Vercel Serverless
 module.exports = app;
+
+// Jalankan server jika mode development lokal
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
